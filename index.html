@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>【505】🎁 神秘送禮配對</title>
+<style>
+  body{
+    margin:0;
+    font-family:"Noto Sans TC",sans-serif;
+    background:radial-gradient(circle at top,#1b2b4a,#05080f);
+    color:#fff;
+    text-align:center;
+  }
+  h1{margin:20px 0;}
+  .panel{
+    max-width:900px;
+    margin:20px auto;
+    background:rgba(0,0,0,.55);
+    border-radius:16px;
+    padding:20px;
+    box-shadow:0 0 25px rgba(0,0,0,.6);
+  }
+  textarea{
+    width:90%;
+    height:120px;
+    border-radius:10px;
+    border:none;
+    padding:10px;
+    font-size:16px;
+  }
+  button{
+    margin:10px;
+    padding:12px 26px;
+    border-radius:999px;
+    border:none;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+    background:linear-gradient(135deg,#ffd166,#ef476f);
+    color:#000;
+  }
+  button:hover{filter:brightness(1.1);}
+  .card{
+    display:inline-block;
+    width:200px;
+    margin:12px;
+    padding:16px;
+    border-radius:16px;
+    background:linear-gradient(180deg,#243b6b,#121b33);
+    box-shadow:0 0 18px rgba(0,0,0,.6);
+    animation:pop .4s ease;
+  }
+  @keyframes pop{from{transform:scale(.6);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .giver{color:#ffd166;font-size:18px;}
+  .receiver{margin-top:10px;font-size:22px;color:#4dd6ff;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+
+<h1>【505】🎁 班級神秘送禮配對</h1>
+
+<div class="panel">
+  <p>請輸入 <b>28 位學生 + 2 位老師</b>（每行一位）</p>
+  <textarea id="names">
+1號學生
+2號學生
+3號學生
+4號學生
+5號學生
+6號學生
+7號學生
+8號學生
+9號學生
+10號學生
+11號學生
+12號學生
+13號學生
+14號學生
+15號學生
+16號學生
+17號學生
+18號學生
+19號學生
+20號學生
+21號學生
+22號學生
+23號學生
+24號學生
+25號學生
+26號學生
+27號學生
+28號學生
+光多老師
+珮璇老師
+  </textarea><br>
+  <button onclick="generate()">✨ 產生神秘配對 ✨</button>
+</div>
+
+<div class="panel hidden" id="resultPanel">
+  <button onclick="printResult()">🖨️ 列印老師用完整名單</button>
+  <h2>🔮 配對結果（每人只能看到自己的）</h2>
+  <p>請輪流點選名字查看「你要送給誰」</p>
+  <div id="cards"></div>
+</div>
+
+<script>
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+}
+
+function generate(){
+  const raw=document.getElementById('names').value.trim();
+  if(!raw) return alert('請先輸入名單');
+
+  const people=raw.split(/\n+/).map(v=>v.trim()).filter(v=>v);
+  if(people.length<2) return alert('人數不足');
+
+  const receivers=[...people];
+  shuffle(receivers);
+
+  // 避免自己送給自己
+  for(let i=0;i<people.length;i++){
+    if(people[i]===receivers[i]){
+      const swap=(i+1)%people.length;
+      [receivers[i],receivers[swap]]=[receivers[swap],receivers[i]];
+    }
+  }
+
+  const cards=document.getElementById('cards');
+
+  // 儲存完整結果供列印
+  window.__giftResult = people.map((p,i)=>({ giver:p, receiver:receivers[i] }));
+  cards.innerHTML='';
+
+  people.forEach((p,i)=>{
+    const card=document.createElement('div');
+    card.className='card';
+    card.innerHTML=`
+      <div class="giver">🎁 ${p}</div>
+      <button onclick="reveal(this,'${receivers[i]}')">我要送誰</button>
+      <div class="receiver hidden"></div>
+    `;
+    cards.appendChild(card);
+  });
+
+  document.getElementById('resultPanel').classList.remove('hidden');
+}
+
+function reveal(btn,target){
+  const box=btn.nextElementSibling;
+  if(!box.textContent){
+    box.textContent='👉 送給：'+target;
+    box.classList.remove('hidden');
+    btn.textContent='隱藏';
+  }else{
+    box.textContent='';
+    box.classList.add('hidden');
+    btn.textContent='我要送誰';
+  }
+}
+function printResult(){
+  if(!window.__giftResult) return alert('尚未產生配對');
+  let html='<h2>🎁 送禮完整配對表</h2><table border="1" cellpadding="8" cellspacing="0"><tr><th>送禮者</th><th>送禮對象</th></tr>';
+  window.__giftResult.forEach(r=>{
+    html+=`<tr><td>${r.giver}</td><td>${r.receiver}</td></tr>`;
+  });
+  html+='</table>';
+  const w=window.open('','print');
+  w.document.write('<html><head><title>列印配對</title></head><body>'+html+'</body></html>');
+  w.document.close();
+  w.print();
+}
+</script>
+
+</body>
+</html>
